@@ -12,12 +12,19 @@ app.get('/api/events', (req, res) => {
 
 app.post('/api/events/:id/rsvp', (req, res) => {
   const id = req.params.id;
-  const event = events.find((e) => e.id === id);
+  const event = events.find((e) => String(e.id) === String(id));
 
   if (!event) {
     return res.status(404).json({ error: 'Event not found' });
   }
 
+  if(event.attendees >= event.capacity){
+    return res.status(409).json({
+      error: 'Event is full',
+      message: 'No seats are available for this event',
+
+    });
+  }
   event.attendees = event.attendees + 1;
   res.status(200).json(event);
 });
